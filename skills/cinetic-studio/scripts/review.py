@@ -7,6 +7,7 @@ import re
 import statistics
 import subprocess
 import sys
+import unicodedata
 from fractions import Fraction
 from pathlib import Path
 
@@ -444,6 +445,13 @@ def script_windows(beats, n, fps, questions):
         rows.append(row)
         if words > 1 and (z - a) * 4.5 < fps * words:
             questions.append([a, "Try this phrase on mute. Are any of its words already familiar?"])
+        elif words == 1:
+            # Multiple ideographs need not be separate words. Leave the pace to the editor.
+            ideographs = ("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")
+            if sum(unicodedata.name(ch, "").startswith(ideographs) for ch in b["line"]) > 1:
+                questions.append(
+                    [a, f"Word spacing can't measure pace here. Can you read this line in {row['seconds']} s?"]
+                )
     if cursor < n:
         gaps.append([cursor, n])
     total = sum(z - a for a, z in intervals)

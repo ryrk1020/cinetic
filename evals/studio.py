@@ -452,6 +452,18 @@ def exercise(root, font):
     assert "<bogus>" not in content and r"\u003cbogus>" in content and str(root) not in content
     assert "/*SCRIPT_DATA*/" not in content
 
+    # A single whitespace token can be a whole sentence. Keep the marked interval.
+    captions = [
+        {"frame": 0, "kind": "product", "label": "Intro", "line": "剪成影片！", "readable": 5, "read_until": 35},
+        {"frame": 60, "kind": "product", "label": "Title", "line": "Launch", "readable": 60, "read_until": 90},
+        {"frame": 120, "kind": "brand", "label": "End"},
+    ]
+    edit_file.write_text(json.dumps(captions), encoding="utf-8")
+    plan = json.loads(cli("review.py", "--plan", edit_file, "--fps", "60", "--seconds", "4"))
+    assert plan["script"]["lines"][0]["words"] == 1
+    assert [frame for frame, _ in plan["questions"]] == [5]
+    assert "0.5 s" in plan["questions"][0][1]
+
     print("Checking the offline catalog and the lettering tools")
     for name in ("listen.py", "sound.py", "rhythm.py", "lettering.py", "review.py", "study.py"):
         assert "usage" in cli(name, "--help").lower()
